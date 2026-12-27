@@ -1,0 +1,35 @@
+# Python & Virtual Environments
+**/.venv/
+**/venv/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+**/*.egg-info/
+
+# Node.js & Next.js
+**/node_modules/
+**/.next/
+**/out/
+**/.turbo/
+**/npm-debug.log*
+**/tsconfig.tsbuildinfo
+
+# Environment & Secrets (keep .env.example, never commit .env)
+.env
+**/.env
+**/.env.local
+**/.env.*.local
+
+# Local Runtime Databases & Fallback Storage
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/*.sqlite*
+**/data/chroma_db/
+**/data/mongodb_local_fallback.json
+
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
