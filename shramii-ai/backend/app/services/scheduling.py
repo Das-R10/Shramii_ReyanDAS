@@ -31,6 +31,18 @@ class DoubleBookingError(Exception):
     """Raised when attempting to assign a technician to an already booked overlapping slot."""
 
 
+class SchedulingServiceFailure(RuntimeError):
+    """Test-only injected failure for LangSmith observability verification."""
+
+
+def raise_injected_scheduling_failure(reason: str | None = None) -> None:
+    """Explicit test-only hook to trigger a controlled scheduling failure."""
+    raise SchedulingServiceFailure(
+        reason
+        or "Injected test-only scheduling-service failure: technician slot transaction lock aborted before commit."
+    )
+
+
 def _slots_overlap(a_start: str, a_end: str, b_start: str, b_end: str) -> bool:
     return a_start < b_end and b_start < a_end
 

@@ -19,7 +19,7 @@ from app.database.repositories import is_customer_dnc
 from app.graph.state import AgentGraphState
 from app.rag.retriever import answer_with_rag
 from app.services.handoff import create_human_handoff
-from app.services.scheduling import release_visit_slot_and_fill_waitlist
+from app.services.scheduling import raise_injected_scheduling_failure, release_visit_slot_and_fill_waitlist
 
 
 def _record_event(
@@ -547,6 +547,8 @@ def decision_agent_node(state: AgentGraphState) -> Dict[str, Any]:
 
 
 def technician_allocation_node(state: AgentGraphState) -> Dict[str, Any]:
+    if state.get("simulate_scheduling_failure"):
+        raise_injected_scheduling_failure()
     decision = state.get("scheduling_decision") or {}
     customer = state["customer_info"]
     visit = state.get("appointment_info")

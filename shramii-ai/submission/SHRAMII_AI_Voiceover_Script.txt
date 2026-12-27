@@ -1,0 +1,23 @@
+SHRAMII AI – 3-MINUTE PRODUCT DEMO VOICEOVER SCRIPT
+Duration: ~3:00 (180 seconds) | Pace: Moderate, Clear, Confident
+
+[0:00 – 0:20] SCENE 1: OPENING SEQUENCE
+Managing repair appointments manually can be time-consuming. Customers may not be home when technicians arrive, appointments get cancelled, and available service slots go unused. Introducing Shramii AI, an intelligent multi-agent system designed to automate repair appointment confirmations and scheduling.
+
+[0:20 – 0:45] SCENE 2: OPERATIONAL DASHBOARD
+Shramii AI starts with a simple operational dashboard. It manages ten scheduled repair visits, three technicians, and four waiting-list customers. Every metric reflects live backend state from PostgreSQL and MongoDB. With a single action, the system can begin confirming appointments automatically.
+
+[0:45 – 1:30] SCENE 3: AI CALLING CAMPAIGN (LIVE SIMULATION & 3 AGENTS)
+Inside the AI Calling Campaign, Shramii AI runs simulated confirmation calls in demo mode. For Priya Sharma, the Calling Agent delivers the greeting and captures her keypad choice to confirm. Next, the Detail Agent understands natural language in Hindi and English, converting her washing machine noise issue, nearby City Mall landmark, and ten to twelve A.M. preference into validated structured JSON. Finally, the Decision Agent checks technician availability, matches repair skills, and allocates the appropriate service slot.
+
+[1:30 – 2:00] SCENE 4: MULTI-AGENT LANGGRAPH WORKFLOW & URGENT ESCALATION
+Behind the interface, LangGraph coordinates all three specialized agents through conditional routing and stateful checkpointing. When a customer reports an urgent issue, such as a burning smell from her washing machine, the Detail Agent immediately flags the hazard, advises disconnecting power only if safe, and routes directly to a human handoff instead of making an unsafe automated booking.
+
+[2:00 – 2:25] SCENE 5: SMART SCHEDULING & WAITING-LIST ALLOCATION
+Shramii AI also optimizes technician scheduling across all three technicians. Database-level transactions and unique slot locks strictly prevent overlapping double-bookings. When an appointment is cancelled, the freed slot is automatically matched by appliance skill, priority, and landmark to allocate an eligible waiting-list customer.
+
+[2:25 – 2:45] SCENE 6: HUMAN REVIEW & 8-CASE EVALUATION SUITE
+The system also includes a human review queue and an eight-scenario evaluation suite. Operators can inspect full transcripts, escalation reasons, and resolve or resume workflows, while automated tests verify invalid keys, unanswered calls, contradictions, slot conflicts, unknown repair costs via RAG, and do-not-call requests.
+
+[2:45 – 3:00] SCENE 7: CLOSING SEQUENCE
+Shramii AI brings together three AI agents in one intelligent workflow, powered by LangGraph, LangChain, RAG, PostgreSQL, MongoDB, and FastAPI. Making repair operations smarter, simpler, and more efficient.

@@ -26,6 +26,7 @@ class AgentGraphState(TypedDict, total=False):
     pending_turns: List[str]
     no_answer: bool
     enable_interrupt: bool
+    simulate_scheduling_failure: bool
     classification: str
     validation_route: str
     rag_result: Dict[str, Any]

@@ -4,7 +4,7 @@ This repository contains the complete **SHRAMII AI** application inside [`shrami
 
 ## Quick Start
 
-See the full documentation, architecture diagrams, database schemas, and setup steps in [`shramii-ai/README.md`](shramii-ai/README.md) and [`shramii-ai/IMPLEMENTATION_REPORT.md`](shramii-ai/IMPLEMENTATION_REPORT.md).
+See the full documentation, architecture diagrams, database schemas, and setup steps in [`shramii-ai/README.md`](shramii-ai/README.md), [`shramii-ai/submission/SUBMISSION.md`](shramii-ai/submission/SUBMISSION.md), and [`shramii-ai/IMPLEMENTATION_REPORT.md`](shramii-ai/IMPLEMENTATION_REPORT.md).
 
 ### Run Locally (Demo Mode)
 

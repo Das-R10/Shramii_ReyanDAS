@@ -50,7 +50,13 @@ class Settings(BaseSettings):
     OPENAI_MODEL: str = "gpt-4o-mini"
     OPENAI_EMBEDDING_MODEL: str = "text-embedding-3-small"
 
-    # LangSmith
+    # LangSmith (supports both LANGSMITH_* and legacy LANGCHAIN_* variables)
+    LANGSMITH_TRACING: bool = False
+    LANGSMITH_API_KEY: str = ""
+    LANGSMITH_PROJECT: str = "shramii-voice-ai"
+    LANGSMITH_ENDPOINT: str = "https://api.smith.langchain.com"
+    LANGSMITH_WORKSPACE_ID: str = ""
+
     LANGCHAIN_TRACING_V2: bool = False
     LANGCHAIN_API_KEY: str = ""
     LANGCHAIN_PROJECT: str = "shramii-voice-ai"
@@ -69,18 +75,52 @@ class Settings(BaseSettings):
         return bool(key) and not key.startswith("your_") and key != "demo"
 
     @property
+    def effective_langsmith_tracing(self) -> bool:
+        return bool(self.LANGSMITH_TRACING or self.LANGCHAIN_TRACING_V2)
+
+    @property
+    def effective_langsmith_api_key(self) -> str:
+        return (self.LANGSMITH_API_KEY or self.LANGCHAIN_API_KEY or "").strip()
+
+    @property
+    def effective_langsmith_project(self) -> str:
+        return (
+            self.LANGSMITH_PROJECT
+            if self.LANGSMITH_PROJECT != "shramii-voice-ai"
+            else self.LANGCHAIN_PROJECT
+        ) or "shramii-voice-ai"
+
+    @property
+    def effective_langsmith_endpoint(self) -> str:
+        return (
+            self.LANGSMITH_ENDPOINT
+            if self.LANGSMITH_ENDPOINT != "https://api.smith.langchain.com"
+            else self.LANGCHAIN_ENDPOINT
+        ) or "https://api.smith.langchain.com"
+
+    @property
     def is_langsmith_configured(self) -> bool:
-        key = (self.LANGCHAIN_API_KEY or "").strip()
-        return bool(self.LANGCHAIN_TRACING_V2 and key and not key.startswith("your_"))
+        key = self.effective_langsmith_api_key
+        return bool(self.effective_langsmith_tracing and key and not key.startswith("your_"))
 
     def apply_langsmith_env(self) -> None:
-        """Propagate LangSmith variables to os.environ only when properly configured."""
+        """Propagate both LANGSMITH_* and LANGCHAIN_* variables to os.environ."""
         if self.is_langsmith_configured:
+            key = self.effective_langsmith_api_key
+            proj = self.effective_langsmith_project
+            ep = self.effective_langsmith_endpoint
+            os.environ["LANGSMITH_TRACING"] = "true"
+            os.environ["LANGSMITH_API_KEY"] = key
+            os.environ["LANGSMITH_PROJECT"] = proj
+            os.environ["LANGSMITH_ENDPOINT"] = ep
             os.environ["LANGCHAIN_TRACING_V2"] = "true"
-            os.environ["LANGCHAIN_API_KEY"] = self.LANGCHAIN_API_KEY
-            os.environ["LANGCHAIN_PROJECT"] = self.LANGCHAIN_PROJECT
-            os.environ["LANGCHAIN_ENDPOINT"] = self.LANGCHAIN_ENDPOINT
+            os.environ["LANGCHAIN_API_KEY"] = key
+            os.environ["LANGCHAIN_PROJECT"] = proj
+            os.environ["LANGCHAIN_ENDPOINT"] = ep
+            if self.LANGSMITH_WORKSPACE_ID.strip():
+                os.environ["LANGSMITH_WORKSPACE_ID"] = self.LANGSMITH_WORKSPACE_ID.strip()
         else:
+            os.environ["LANGSMITH_TRACING"] = "false"
             os.environ["LANGCHAIN_TRACING_V2"] = "false"
 
 

@@ -233,6 +233,7 @@ def execute_agent_workflow(
     no_answer: bool = False,
     conversation_turns: Optional[List[str]] = None,
     enable_interrupt: bool = False,
+    simulate_scheduling_failure: bool = False,
     thread_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Run the compiled LangGraph workflow end-to-end and return full execution trace & state."""
@@ -254,6 +255,7 @@ def execute_agent_workflow(
         "pending_turns": list(conversation_turns or []),
         "no_answer": no_answer,
         "enable_interrupt": enable_interrupt,
+        "simulate_scheduling_failure": simulate_scheduling_failure,
         "conversation_history": [],
         "errors": [],
         "execution_events": [],
@@ -262,7 +264,11 @@ def execute_agent_workflow(
     }
 
     with trace_operation("shramii_langgraph_workflow", run_type="chain", inputs=initial_state) as wf_trace:
-        final_state = app.invoke(initial_state, config=config)
+        try:
+            final_state = app.invoke(initial_state, config=config)
+        except Exception as exc:
+            setattr(exc, "langsmith_trace_id", wf_trace.get("trace_id"))
+            raise
 
     snapshot = app.get_state(config)
     is_interrupted = bool(getattr(snapshot, "next", ()))

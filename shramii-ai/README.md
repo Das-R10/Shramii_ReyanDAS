@@ -13,7 +13,7 @@ A full-stack, production-quality demonstration of an AI-powered outbound custome
   - **Agent 2 (`detail_agent.py`)**: Extracts structured repair JSON from Hindi, English, and Hinglish across single or multiple turns using Pydantic + LangChain structured output (with deterministic rule-based fallback).
   - **Agent 3 (`decision_agent.py`)**: Assigns qualified technicians, resolves conflicts with alternative slots, reallocates cancelled slots to the waiting list, and escalates urgent/ambiguous/RAG-miss cases.
 - **RAG (`app/rag/`)**: ChromaDB vector store + LangChain `RecursiveCharacterTextSplitter` over FAQ and illustrative demo price documents with strict anti-hallucination refusal.
-- **Frontend (`frontend/`)**: 12-section SaaS operations dashboard (`Overview`, `Customers`, `Call Campaigns`, `Agent Workflow`, `Appointments`, `Technician Schedule`, `Waiting List`, `Human Handoffs`, `Knowledge Base`, `Test Scenarios`, `Integration Design`, `Settings`).
+- **Frontend (`frontend/`)**: Focused 4-section SaaS product (`Dashboard`, `Calling Campaign` with browser live voice TTS/STT simulation, unified `Appointments` with 3 tabs for Appointments/Technician Schedule/Waiting List, and `Human Review`), plus a compact `Developer Demo` section for running the 8 test cases and ChromaDB RAG tester.
 
 See [docs/architecture.md](docs/architecture.md), [docs/integration-design.md](docs/integration-design.md), [docs/workflow.md](docs/workflow.md), and [docs/demo-script.md](docs/demo-script.md).
 
@@ -157,6 +157,9 @@ cd shramii-ai/backend
 pytest -v
 ```
 
-- **8 Evaluation Test Cases**: Available via `pytest`, `POST /api/tests/run`, and the **Test Scenarios** UI page.
-- **Fine-Tuning JSONL Samples (10 examples)**: [backend/data/training_examples.jsonl](backend/data/training_examples.jsonl)
-- **LangSmith Traces**: Configure `LANGCHAIN_TRACING_V2=true`, `LANGCHAIN_API_KEY`, and `LANGCHAIN_PROJECT=shramii-voice-ai` in `.env`, then follow [docs/workflow.md](docs/workflow.md).
+- **8 Evaluation Test Cases**: Available via `pytest`, `POST /api/tests/run`, the compact **Developer Demo** UI (`/developer-demo`), and [submission/TEST_RESULTS.md](submission/TEST_RESULTS.md).
+- **Fine-Tuning JSONL Samples (10 examples)**: [backend/data/training_examples.jsonl](backend/data/training_examples.jsonl).
+- **LangSmith Traces (Verified in `shramii-voice-ai`)**:
+  - **Successful Execution**: https://smith.langchain.com/public/540d7677-a496-47c7-bb3c-ded40da293ea/r — `CUST_001` (Priya Sharma) confirms by pressing `1`, provides washing machine noise issue near City Mall for `2 PM–4 PM`, Detail Agent extracts structured JSON, Decision Agent assigns `TECH_01` (`14:00-16:00`), and the workflow persists cleanly.
+  - **Controlled Failed Execution**: https://smith.langchain.com/public/df0b4963-9196-49f4-bfd8-13e5bce44bae/r — Isolated observability test (`simulate_scheduling_failure=True` on temporary DB) raising `SchedulingServiceFailure` inside `technician_allocation`, preserving error status and traceback in LangSmith without modifying any production appointment.
+  - Full trace details and span hierarchies: [submission/LANGSMITH_TRACES.md](submission/LANGSMITH_TRACES.md) and [docs/workflow.md](docs/workflow.md).

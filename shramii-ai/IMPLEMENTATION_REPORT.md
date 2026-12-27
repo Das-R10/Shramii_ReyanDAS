@@ -19,7 +19,7 @@
   - Reproducible 8-case test runner (`backend/app/services/test_runner.py` + `POST /api/tests/run`) and `pytest` unit/integration suite (`backend/tests/test_shramii_suite.py`).
   - 10 Hindi/English structured extraction examples in `backend/data/training_examples.jsonl`.
 - **Next.js 15 Frontend (`frontend/`)**:
-  - All 12 dashboard views (`Overview`, `Customers`, `Call Campaigns`, `Agent Workflow`, `Appointments`, `Technician Schedule`, `Waiting List`, `Human Handoffs`, `Knowledge Base`, `Test Scenarios`, `Integration Design`, `Settings`) wired to live FastAPI endpoints with Recharts visualizations.
+  - Simplified 4-section product UI (`Dashboard`, `Calling Campaign` with browser Web Speech TTS/STT live voice simulation, unified `Appointments` with 3 tabs for Appointments/Technician Schedule/Waiting List, and `Human Review`), plus a compact `Developer Demo` section (`/developer-demo`) housing the 8 test scenarios and ChromaDB RAG tester.
 - **Documentation (`docs/`, `README.md`)**:
   - Architecture & LangGraph diagrams (`docs/architecture.md`), Integration Design (`docs/integration-design.md`), LangSmith trace guide (`docs/workflow.md`), and 3-minute demo storyboard (`docs/demo-script.md`).
 
@@ -44,15 +44,19 @@
   - `/api/technicians/test-double-booking`: `double_booking_prevented: true`.
   - `/api/rag/query`: Grounded FAQ answered (`answer_found: true`); unknown repair cost escalated (`answer_found: false`, `requires_human: true`).
   - `/api/calls/campaign`: Processed 10 visits sequentially.
-  - Frontend `next build`: Compiled and generated all 12 app routes cleanly.
-  - Live Next.js HTTP check: All 12 routes returned `HTTP 200`.
+  - Frontend `next build`: Compiled and generated all 5 product routes (`/`, `/campaigns`, `/appointments`, `/handoffs`, `/developer-demo`) cleanly.
+  - Live Next.js HTTP check: All 5 routes returned `HTTP 200`.
+- **LangSmith Observability (`shramii-voice-ai`)**:
+  - **Successful Execution Trace** (`01a2b5f4-06b9-766c-b66d-4d01747dff36`): https://smith.langchain.com/public/540d7677-a496-47c7-bb3c-ded40da293ea/r — Full end-to-end confirmation (`CUST_001` pressing `1`, washing machine issue near City Mall, `2 PM–4 PM` -> `TECH_01` assigned and persisted).
+  - **Controlled Failed Execution Trace** (`01a2b5f4-071d-719b-a3c4-fa1bd8ff7e9d`): https://smith.langchain.com/public/df0b4963-9196-49f4-bfd8-13e5bce44bae/r — Isolated observability run (`simulate_scheduling_failure=True`) recording `SchedulingServiceFailure` at `technician_allocation` without modifying production appointments.
 
 ---
 
 ## 4. Known Limitations & Local Environment Notes
 
 - **Database Services in Local Verification**: Docker, PostgreSQL, and MongoDB server binaries were not installed on the verification host machine. Accordingly, runtime verification ran against the built-in `sqlite_fallback` (with identical SQLAlchemy schema, Alembic migrations, and unique `booking_lock_key` constraints) and `mongomock_fallback` JSON-backed store. Full PostgreSQL 16 + MongoDB 7 `docker-compose.yml` configuration is included for containerized deployment.
-- **LLM & LangSmith Keys**: `OPENAI_API_KEY` and `LANGCHAIN_API_KEY` were not set during verification, so the system ran in deterministic `DEMO_MODE` with local structured execution logs (`Remote LangSmith tracing is NOT configured`).
+- **LLM Mode**: `OPENAI_API_KEY` was left unset during local verification, so the Detail Collection Agent and RAG ran in deterministic `DEMO_MODE` fallback (fully supporting Hindi/English extraction and grounded KB answers).
+- **LangSmith Tracing**: Configured and verified live against project `shramii-voice-ai` (`https://api.smith.langchain.com`), with both success and controlled failure traces recorded in [submission/LANGSMITH_TRACES.md](submission/LANGSMITH_TRACES.md).
 
 ---
 
@@ -75,6 +79,6 @@ cd shramii-ai/frontend
 npm run dev
 ```
 
-### External Configuration Needed for Cloud LLM / Remote Tracing
+### External Configuration Needed for Cloud LLM
 - Set `OPENAI_API_KEY` (and optional `OPENAI_BASE_URL` / `OPENAI_MODEL`) in `.env` to enable live OpenAI-compatible structured output and embeddings.
-- Set `LANGCHAIN_TRACING_V2=true` and `LANGCHAIN_API_KEY` in `.env` to stream traces to LangSmith project `shramii-voice-ai`.
+- LangSmith tracing (`LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY`, `LANGSMITH_PROJECT=shramii-voice-ai`) is already configured via `.env` (excluded from Git).
